@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovDimma - Filmes e Séries</title>
+<!-- Tailwind via CDN (para desenvolvimento) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="styles/styles.css">
+<style>
+
+</style>
+</head>
+<body>
+
+<!-- ⚠️ AVISO CORS PARA ARQUIVO LOCAL -->
+<div id="cors-warning" class="cors-warning hidden">
+<p><i class="fas fa-exclamation-triangle text-[#E50914] mr-2"></i><strong>Modo Arquivo Local</strong></p>
+<p style="margin-top:8px">Erro na conexão, verifique a sua ligação </p>
+<button onclick="document.getElementById('cors-warning').classList.add('hidden')" class="mt-3 px-4 py-1.5 bg-[#E50914] rounded text-sm hover:bg-[#f40612]">Entendi</button>
+</div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" class="loading-screen">
+<div class="loading-logo">MovDimma</div>
+
+<div class="loading-spinner"></div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ==================== AUTH PAGES ==================== -->
+
+<!-- LOGIN -->
+<div id="page-login" class="page">
+<div class="auth-bg">
+<div class="auth-header">
+<div class="nav-logo"><span class="nav-logo-text" style="font-size:32px">MovDimma</span></div>
+</div>
+<div class="flex-1 flex items-center justify-center px-4">
+<div class="auth-card">
+<h1 class="text-white text-3xl font-bold mb-7" data-i18n="auth.loginTitle">Entrar</h1>
+<form id="login-form" onsubmit="handleLogin(event)">
+<input type="email" id="login-email" class="auth-input" placeholder="Email ou número de telefone" required data-i18n-placeholder="auth.loginEmail">
+<input type="password" id="login-password" class="auth-input" placeholder="Senha" required data-i18n-placeholder="auth.password">
+<button type="submit" class="auth-btn" data-i18n="auth.loginBtn">Entrar</button>
+</form>
+<div class="flex items-center justify-between mt-4 mb-4">
+<div class="flex items-center gap-2">
+<input type="checkbox" id="remember" class="accent-[#E50914]">
+<label for="remember" class="text-[#737373] text-sm" data-i18n="auth.rememberMe">Lembrar de mim</label>
+</div>
+</div>
+<div class="mt-4">
+<p class="text-[#737373] text-sm" data-i18n-html="auth.newHere">Novo por aqui? <span class="auth-link text-white cursor-pointer" onclick="showPage('register')">Inscreva-se agora</span></p>
+<p class="mt-2 text-[#737373] text-sm cursor-pointer hover:text-white" onclick="showPage('forgot')" data-i18n="auth.forgotLink">Esqueceu a senha?</p>
+</div>
+</div>
+</div>
+<div class="auth-footer">
+<div class="max-w-[1000px] mx-auto px-4">
+<p class="text-[#737373] text-sm mb-3">Dúvidas? Ligue +244939 348 805</p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-[#737373] text-sm">
+<a href="#" class="underline hover:text-white">FAQ</a>
+<a href="#" class="underline hover:text-white">Ajuda</a>
+<a href="#" class="underline hover:text-white">Termos</a>
+<a href="#" class="underline hover:text-white">Privacidade</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="page">
+<div class="auth-bg">
+<div class="auth-header">
+<div class="nav-logo"><span class="nav-logo-text" style="font-size:32px">MovDimma</span></div>
+</div>
+<div class="flex-1 flex items-center justify-center px-4">
+<div class="auth-card">
+<h1 class="text-white text-3xl font-bold mb-3" data-i18n="auth.registerTitle">Criar Conta</h1>
+<p class="text-[#737373] text-lg mb-7" data-i18n="auth.registerSub">Comece sua jornada hoje.</p>
+<form id="register-form" onsubmit="handleRegister(event)">
+<input type="text" id="reg-name" class="auth-input" placeholder="Seu nome" required data-i18n-placeholder="auth.yourName">
+<input type="email" id="reg-email" class="auth-input" placeholder="Email" required data-i18n-placeholder="auth.email">
+<input type="password" id="reg-password" class="auth-input" placeholder="Crie uma senha" required data-i18n-placeholder="auth.createPassword">
+<input type="password" id="reg-confirm" class="auth-input" placeholder="Confirmar senha" required data-i18n-placeholder="auth.confirmPassword">
+<button type="submit" class="auth-btn" data-i18n="auth.registerBtn">Criar Conta</button>
+</form>
+<div class="mt-4">
+<p class="text-[#737373] text-sm" data-i18n-html="auth.haveAccount">Já tem conta? <span class="auth-link text-white cursor-pointer" onclick="showPage('login')">Entrar</span></p>
+</div>
+</div>
+</div>
+<div class="auth-footer">
+<div class="max-w-[1000px] mx-auto px-4">
+<p class="text-[#737373] text-sm mb-3">Dúvidas? Ligue +244939 348 805</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- FORGOT PASSWORD -->
+<div id="page-forgot" class="page">
+<div class="auth-bg">
+<div class="auth-header">
+<div class="nav-logo"><span class="nav-logo-text" style="font-size:32px">MovDimma</span></div>
+</div>
+<div class="flex-1 flex items-center justify-center px-4">
+<div class="auth-card">
+<h1 class="text-white text-2xl font-bold mb-7" data-i18n="auth.forgotTitle">Esqueceu a senha?</h1>
+<p class="text-[#737373] text-sm mb-6" data-i18n="auth.forgotSub">Insira seu email para receber um link de recuperação.</p>
+<form id="forgot-form" onsubmit="handleForgot(event)">
+<input type="email" id="forgot-email" class="auth-input" placeholder="Email" required data-i18n-placeholder="auth.email">
+<button type="submit" class="auth-btn" data-i18n="auth.sendLink">Enviar Link</button>
+</form>
+<div class="mt-4">
+<p class="text-[#737373] text-sm cursor-pointer hover:text-white" onclick="showPage('login')"><i class="fas fa-arrow-left mr-2"></i><span data-i18n="auth.backBtn">Voltar</span></p>
+</div>
+</div>
+</div>
+<div class="auth-footer">
+<div class="max-w-[1000px] mx-auto px-4">
+<p class="text-[#737373] text-sm mb-3">Dúvidas? Ligue +244939 348 805</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav id="app-nav" class="app-nav hidden">
+<div class="flex items-center h-16">
+<div class="nav-logo cursor-pointer" onclick="navigateTo('home')">
+<span class="nav-logo-text">MovDimma</span>
+</div>
+<div class="nav-links" id="nav-links">
+<span class="nav-link active" data-page="home" onclick="navigateTo('home')" data-i18n="pages.home">Início</span>
+<span class="nav-link" data-page="series" onclick="navigateTo('series')" data-i18n="pages.series">Séries</span>
+<span class="nav-link" data-page="movies" onclick="navigateTo('movies')" data-i18n="pages.movies">Filmes</span>
+<span class="nav-link" data-page="new" onclick="navigateTo('new')" data-i18n="pages.trending">Bombando</span>
+<span class="nav-link" data-page="list" onclick="navigateTo('list')" data-i18n="pages.list">Minha Lista</span>
+</div>
+<div class="nav-right">
+<div class="relative cursor-pointer" onclick="toggleSearch()"><i class="fas fa-search text-lg text-white hover:text-gray-300 transition-colors"></i></div>
+
+<!-- THEME TOGGLE BUTTON -->
+<button id="theme-toggle-header" onclick="toggleTheme(event)" type="button" aria-label="Trocar tema" class="cursor-pointer flex items-center justify-center w-8 h-8 rounded-full hover:bg-white/10 transition-colors" title="Trocar tema">
+  <i id="theme-toggle-icon" class="fas fa-moon text-white text-base"></i>
+</button>
+
+<!-- LANGUAGE SELECTOR (PT/EN/ES) -->
+<div class="relative" id="language-wrapper">
+  <div class="cursor-pointer flex items-center gap-2 px-2 py-1 rounded hover:bg-[#222] transition-colors" onclick="toggleLanguageDropdown()" aria-label="Selecionar idioma">
+    <i class="fas fa-globe text-white text-sm"></i>
+    <span id="language-label" class="text-sm text-[#737373]">PT</span>
+    <i class="fas fa-caret-down text-[10px] text-white"></i>
+  </div>
+
+  <div id="language-dropdown" class="profile-dropdown" style="min-width:160px; padding:10px 0; right:0;">
+    <button type="button" class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-[#222] flex items-center gap-2" onclick="setLanguage('pt');toggleLanguageDropdown()">🇦🇴 <span>Português</span></button>
+    <button type="button" class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-[#222] flex items-center gap-2" onclick="setLanguage('en');toggleLanguageDropdown()">🇬🇧 <span>English</span></button>
+    <button type="button" class="w-full text-left px-4 py-2 text-sm text-gray-300 hover:text-white hover:bg-[#222] flex items-center gap-2" onclick="setLanguage('es');toggleLanguageDropdown()">🇪🇸 <span>Español</span></button>
+  </div>
+</div>
+
+
+
+<div id="notifications-dropdown" class="profile-dropdown" style="min-width:260px; padding:10px 0;">
+<div class="flex items-center justify-between px-4 py-2 border-b border-[#333]">
+<p class="text-sm text-white font-semibold" data-i18n="ui.notifications">Notificações</p>
+<button class="text-xs text-[#E50914] hover:text-white" onclick="markNotificationsRead()" data-i18n="ui.markRead">Marcar como lidas</button>
+</div>
+<div id="notifications-items" class="px-4 py-2">
+<p class="text-sm text-gray-300">Carregando...</p>
+</div>
+</div>
+</div>
+<div class="relative profile-btn" onclick="toggleProfileMenu()" id="header-avatar-wrapper">
+<img id="nav-avatar" src="" class="w-8 h-8 rounded" alt="User">
+<i class="fas fa-caret-down text-xs text-white"></i>
+<div id="profile-dropdown" class="profile-dropdown hidden" style="min-width:200px;">
+<div class="flex flex-col items-center gap-2 px-4 py-4 border-b border-[#333]">
+  <img id="header-avatar-img" src="" class="w-12 h-12 rounded-lg">
+  <p id="nav-username" class="text-sm text-white font-semibold text-center">Usuário</p>
+</div>
+<a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#222] transition-colors" onclick="navigateTo('settings');closeDropdowns()"><i class="fas fa-user-edit w-4 text-center"></i><span data-i18n="ui.editProfile">Editar Perfil</span></a>
+<a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-[#222] transition-colors" onclick="navigateTo('settings');closeDropdowns()"><i class="fas fa-cog w-4 text-center"></i><span data-i18n="ui.settingsLabel">Configurações</span></a>
+<hr class="border-[#333] my-1">
+<a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#E50914] hover:text-white hover:bg-[#E50914]/20 transition-colors" onclick="handleLogout();closeDropdowns()"><i class="fas fa-sign-out-alt w-4 text-center"></i><span data-i18n="ui.logout">Sair</span></a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay" class="search-overlay">
+<div class="search-bar">
+<i class="fas fa-search text-2xl text-white"></i>
+<input type="text" id="search-input-main" class="search-input" placeholder="Títulos, gêneros, pessoas..." data-i18n-placeholder="ui.searchPlaceholder" oninput="handleMainSearch(this.value)">
+<button class="search-close" onclick="toggleSearch()"><i class="fas fa-times"></i></button>
+</div>
+<div id="search-results-main" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+<p class="text-gray-500 col-span-full text-center py-20" data-i18n="toast.searchPrompt">Digite para buscar filmes e séries...</p>
+</div>
+</div>
+
+<!-- ==================== MAIN APP PAGES ==================== -->
+
+<!-- HOME -->
+<div id="page-home" class="page">
+<div class="hero" id="hero-section">
+<img id="hero-img" src="" class="absolute inset-0 w-full h-full object-cover" alt="Hero">
+<div class="hero-gradient"></div>
+<div class="hero-content">
+<div id="hero-tags" class="flex gap-2 mb-4"></div>
+<h1 id="hero-title" class="hero-title"></h1>
+<p id="hero-desc" class="hero-desc"></p>
+<div class="hero-btns">
+<button class="btn-play" id="hero-play-btn"><i class="fas fa-info-circle"></i> <span data-i18n="ui.viewDetails">Ver Detalhes</span></button>
+
+</div>
+</div>
+</div>
+<div id="rows-container"></div>
+<footer class="app-footer">
+<div class="max-w-[1000px] mx-auto">
+<div class="flex gap-4 mb-6">
+<a href="#" class="text-gray-500 hover:text-white"><i class="fab fa-facebook-f text-xl"></i></a>
+<a href="#" class="text-gray-500 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+<a href="#" class="text-gray-500 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+<a href="#" class="text-gray-500 hover:text-white"><i class="fab fa-youtube text-xl"></i></a>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-[#737373] text-sm mb-6">
+<a href="#" class="hover:text-white">FAQ</a><a href="#" class="hover:text-white">Ajuda</a><a href="#" class="hover:text-white">Conta</a><a href="#" class="hover:text-white">Imprensa</a>
+<a href="#" class="hover:text-white">Termos</a><a href="#" class="hover:text-white">Privacidade</a><a href="#" class="hover:text-white">Cookies</a><a href="#" class="hover:text-white">Contato</a>
+</div>
+<p class="text-[#737373] text-xs">© 2024 MovDimma. Dados de filmes fornecidos por TMDB.</p>
+</div>
+</footer>
+</div>
+
+<!-- SERIES -->
+<div id="page-series" class="page">
+<div class="pt-24">
+<h1 class="text-3xl font-bold mb-8 px-[4%]" data-i18n="pages.series">Séries</h1>
+<div id="series-rows"></div>
+</div>
+<footer class="app-footer mt-12"><div class="max-w-[1000px] mx-auto"><p class="text-[#737373] text-xs text-center">© 2024 MovDimma</p></div></footer>
+</div>
+
+<!-- MOVIES -->
+<div id="page-movies" class="page">
+<div class="pt-24">
+<h1 class="text-3xl font-bold mb-8 px-[4%]" data-i18n="pages.movies">Filmes</h1>
+<div id="movies-rows"></div>
+</div>
+<footer class="app-footer mt-12"><div class="max-w-[1000px] mx-auto"><p class="text-[#737373] text-xs text-center">© 2024 MovDimma</p></div></footer>
+</div>
+
+<!-- TRENDING -->
+<div id="page-new" class="page">
+<div class="pt-24">
+<h1 class="text-3xl font-bold mb-8 px-[4%]" data-i18n="pages.trendingFull">🔥 Bombando Hoje</h1>
+<div id="trending-rows"></div>
+</div>
+<footer class="app-footer mt-12"><div class="max-w-[1000px] mx-auto"><p class="text-[#737373] text-xs text-center">© 2024 MovDimma</p></div></footer>
+</div>
+
+<!-- MY LIST -->
+<div id="page-list" class="page">
+<div class="pt-24">
+<h1 class="text-3xl font-bold mb-8 px-[4%]" data-i18n="pages.list">Minha Lista</h1>
+<div id="list-content" class="px-[4%]"></div>
+</div>
+<footer class="app-footer mt-12"><div class="max-w-[1000px] mx-auto"><p class="text-[#737373] text-xs text-center">© 2024 MovDimma</p></div></footer>
+</div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page">
+<div class="pt-24 px-[4%] max-w-3xl mx-auto pb-24">
+<h1 class="text-3xl font-bold mb-8" data-i18n="pages.settings">Configurações</h1>
+<div class="space-y-4">
+
+  <!-- CARD: PERFIL (visualização + avatar) -->
+  <div class="bg-[#181818] border border-[#333] rounded-lg p-6">
+    <h3 class="text-lg font-semibold mb-5" data-i18n="ui.profile">Perfil</h3>
+    <div class="flex items-center gap-5 mb-6">
+      <div class="relative group cursor-pointer" onclick="document.getElementById('avatar-seed-picker').classList.toggle('hidden')">
+        <img id="settings-avatar" src="https://api.dicebear.com/7.x/adventurer/svg?seed=user1" class="w-20 h-20 rounded-lg border-2 border-transparent group-hover:border-[#E50914] transition-all">
+        <div class="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <i class="fas fa-camera text-white text-lg"></i>
+        </div>
+      </div>
+      <div>
+        <p id="settings-name" class="font-semibold text-lg">Usuário</p>
+        <p id="settings-email" class="text-sm text-gray-400">email</p>
+        <p class="text-xs text-gray-500 mt-1" data-i18n="ui.clickAvatarHint">Clique no avatar para mudar</p>
+      </div>
+    </div>
+
+    <!-- Avatar seed picker -->
+    <div id="avatar-seed-picker" class="hidden mb-5">
+      <p class="text-sm text-gray-400 mb-3" data-i18n="ui.chooseAvatar">Escolha um avatar:</p>
+      <div class="flex flex-wrap gap-3" id="avatar-options"></div>
+    </div>
+
+    <!-- FORMULÁRIO DE EDIÇÃO -->
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-gray-400 mb-1" data-i18n="ui.labelName">Nome</label>
+        <input type="text" id="edit-name" class="auth-input" style="margin-bottom:0">
+      </div>
+      <div>
+        <label class="block text-sm text-gray-400 mb-1" data-i18n="ui.labelEmail">Email</label>
+        <input type="email" id="edit-email" class="auth-input" style="margin-bottom:0">
+      </div>
+      <hr class="border-[#333] my-2">
+      <p class="text-sm text-gray-500" data-i18n="ui.passwordChangeNote">Deixe em branco para não alterar a senha</p>
+      <div>
+        <label class="block text-sm text-gray-400 mb-1" data-i18n="ui.labelCurrentPassword">Senha atual</label>
+        <div class="relative">
+          <input type="password" id="edit-current-password" class="auth-input pr-10" style="margin-bottom:0">
+          <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white" onclick="togglePasswordVisibility('edit-current-password', this)"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-gray-400 mb-1" data-i18n="ui.labelNewPassword">Nova senha</label>
+        <div class="relative">
+          <input type="password" id="edit-new-password" class="auth-input pr-10" style="margin-bottom:0">
+          <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white" onclick="togglePasswordVisibility('edit-new-password', this)"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="handleSaveProfile()" class="auth-btn" style="margin-top:0; width:auto; padding: 0.6rem 2rem;" data-i18n="ui.saveChanges">Guardar Alterações</button>
+        <button onclick="resetProfileForm()" class="bg-transparent border border-[#555] text-gray-300 px-6 py-2 rounded text-sm font-semibold hover:border-white hover:text-white transition-all" data-i18n="ui.cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD: ZONA DE PERIGO -->
+  <div class="bg-[#181818] border border-[#333] rounded-lg p-6">
+    <h3 class="text-lg font-semibold mb-4 text-[#E50914]" data-i18n="ui.dangerZone">Zona de Perigo</h3>
+    <button onclick="handleLogout()" class="bg-transparent border border-[#E50914] text-[#E50914] px-6 py-2 rounded text-sm font-semibold hover:bg-[#E50914] hover:text-white transition-all"><i class="fas fa-sign-out-alt mr-2"></i><span data-i18n="ui.logout">Sair</span></button>
+  </div>
+
+</div>
+</div>
+<footer class="app-footer mt-12"><div class="max-w-[1000px] mx-auto"><p class="text-[#737373] text-xs text-center">© 2024 MovDimma</p></div></footer>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav" id="mobile-nav-bar">
+<div class="mobile-nav-items">
+<div class="mobile-nav-item active" data-page="home" onclick="navigateTo('home')"><i class="fas fa-home"></i><span data-i18n="pages.home">Início</span></div>
+<div class="mobile-nav-item" data-page="series" onclick="navigateTo('series')"><i class="fas fa-tv"></i><span data-i18n="pages.series">Séries</span></div>
+<div class="mobile-nav-item" data-page="movies" onclick="navigateTo('movies')"><i class="fas fa-film"></i><span data-i18n="pages.movies">Filmes</span></div>
+<div class="mobile-nav-item" data-page="list" onclick="navigateTo('list')"><i class="fas fa-bookmark"></i><span data-i18n="pages.list">Lista</span></div>
+<div class="mobile-nav-item" data-page="settings" onclick="navigateTo('settings')"><i class="fas fa-user"></i><span data-i18n="pages.settings">Perfil</span></div>
+</div>
+</nav>
+
+<!-- ==================== MODAL ==================== -->
+<div id="modal-overlay" class="modal-overlay" onclick="closeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-hero" id="modal-hero-section">
+<img id="modal-img" src="" class="modal-hero-img" alt="">
+<!-- YouTube player iframe (hidden by default) -->
+<div id="modal-trailer-container" class="hidden" style="position:absolute;inset:0;background:#000;z-index:5;">
+  <iframe id="modal-trailer-iframe"
+    src=""
+    allow="autoplay; encrypted-media; fullscreen"
+    allowfullscreen
+    style="width:100%;height:100%;border:none;">
+  </iframe>
+  <button onclick="closeTrailer()" style="position:absolute;top:14px;right:16px;z-index:10;background:rgba(0,0,0,0.7);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+    <i class="fas fa-times"></i>
+  </button>
+</div>
+<div class="modal-hero-gradient" id="modal-hero-gradient"></div>
+<button class="modal-close" onclick="closeModalForce()"><i class="fas fa-times"></i></button>
+<div class="absolute right-6 flex items-center gap-3" style="bottom:20px; z-index:10;">
+  <button class="card-action" onclick="showToast('👍 Curtiu!','success')"><i class="fas fa-thumbs-up"></i></button>
+  <button class="card-action play" onclick="toggleListFromModal()" id="modal-list-btn" title="Minha Lista"><i class="fas fa-plus"></i></button>
+  <button id="modal-trailer-btn" onclick="playTrailer()" class="flex items-center gap-2 bg-white text-black px-5 py-2 rounded font-bold text-sm hover:bg-gray-200 transition-all" style="display:none;">
+    <i class="fas fa-play text-sm"></i> <span data-i18n="ui.watchTrailer">Ver Trailer</span>
+  </button>
+</div>
+</div>
+<div class="modal-body">
+<h2 id="modal-title" class="modal-title"></h2>
+<div class="modal-meta">
+<span class="match" id="modal-rating"></span>
+<span id="modal-year"></span>
+<span id="modal-duration"></span>
+<span class="border border-gray-500 px-2 py-0.5 text-xs rounded">HD</span>
+</div>
+<div class="genre-chips" id="modal-genres"></div>
+<p id="modal-desc" class="modal-desc"></p>
+<div class="grid md:grid-cols-2 gap-4 text-sm mb-6">
+<div><p class="text-gray-500 mb-1" data-i18n="ui.cast">Elenco:</p><p id="modal-cast" class="text-gray-300"></p></div>
+<div><p class="text-gray-500 mb-1" data-i18n="ui.director">Direção:</p><p id="modal-director" class="text-gray-300"></p></div>
+</div>
+<!-- Recommendations -->
+<div id="modal-recommendations-section" class="hidden">
+  <p class="text-gray-400 text-sm font-semibold mb-3" data-i18n="ui.recommended">Semelhantes</p>
+  <div id="modal-recommendations" class="flex gap-3 overflow-x-auto pb-2" style="scrollbar-width:thin;"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ==================== VIDEO PLAYER (REMOVIDO) ==================== -->
+
+<script src="js/app.js">
+
+</script>
+</body>
+</html>
+
+
